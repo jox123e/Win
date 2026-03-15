@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cloud PC</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://upload.wikimedia.org/wikipedia/commons/8/87/Windows_logo_-_2021.svg">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html { 
+            width: 100%; height: 100%; 
+            background: #000; overflow: hidden;
+            position: fixed; /* Evita el rebote de scroll en iOS */
+        }
+
+        /* Contenedor de la PC Virtual */
+        #pc-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        iframe {
+            /* Escalado para que parezca real en móvil */
+            width: 1500px; /* Resolución interna de la PC */
+            height: 1000px;
+            border: none;
+            transform: scale(0.26); /* Ajusta este valor según tu pantalla */
+            transform-origin: center center;
+            background: #fff;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        /* Barra de herramientas para el teclado y reset */
+        #tools {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: sans-serif;
+        }
+
+        #keyboard-fix { position: absolute; opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="pc-container">
+        <iframe id="virtual-pc" src="https://win11.blueedge.me/" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    </div>
+
+    <input type="text" id="keyboard-fix">
+
+    <div id="tools">
+        <button class="btn" onclick="toggleZoom(0.02)">➕</button>
+        <button class="btn" onclick="toggleZoom(-0.02)">➖</button>
+        <button class="btn" onclick="document.getElementById('keyboard-fix').focus()">⌨️ Teclado</button>
+        <button class="btn" onclick="location.reload()">🧹 Limpiar Todo</button>
+    </div>
+
+    <script>
+        let currentScale = 0.26;
+        const iframe = document.getElementById('virtual-pc');
+
+        function toggleZoom(val) {
+            currentScale += val;
+            iframe.style.transform = `scale(${currentScale})`;
+        }
+
+        // Bloquear gestos de iOS que cierran la app
+        document.addEventListener('touchmove', function (e) {
+            if (e.scale !== 1) { e.preventDefault(); }
+        }, { passive: false });
+    </script>
+</body>
+</html>
